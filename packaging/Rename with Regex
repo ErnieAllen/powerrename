@@ -1,0 +1,32 @@
+#!/bin/bash
+# Nautilus script: Rename with Regex
+# Opens PowerRename on the selected folder (its contents are listed) or on the
+# selected files/folders. With nothing selected, uses the folder Files is showing.
+
+paths=()
+while IFS= read -r line; do
+  [ -n "$line" ] && paths+=("$line")
+done <<< "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS"
+
+if [ ${#paths[@]} -eq 0 ] && [ $# -gt 0 ]; then
+  for a in "$@"; do paths+=("$(realpath -- "$a" 2>/dev/null || printf '%s' "$a")"); done
+fi
+
+if [ ${#paths[@]} -eq 0 ] && [ -n "$NAUTILUS_SCRIPT_CURRENT_URI" ]; then
+  cur=$(/usr/bin/python3 -c 'import sys, urllib.parse as u; p = u.urlparse(sys.argv[1]); print(u.unquote(p.path) if p.scheme == "file" else "")' "$NAUTILUS_SCRIPT_CURRENT_URI")
+  [ -n "$cur" ] && paths+=("$cur")
+fi
+
+launcher="$HOME/.local/bin/powerrename"
+
+# Test hook: record what would be launched instead of opening the window.
+if [ -n "$POWERRENAME_DRY_RUN" ]; then
+  printf '%s\n' "${paths[@]}" > "${POWERRENAME_DRY_RUN_OUT:-/dev/stdout}"
+  exit 0
+fi
+
+if [ ${#paths[@]} -eq 0 ]; then
+  exec systemd-run --user --quiet --collect -- "$launcher"
+else
+  exec systemd-run --user --quiet --collect -- "$launcher" "${paths[@]}"
+fi

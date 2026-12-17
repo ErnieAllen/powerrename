@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PowerRename
+GenericName=Bulk File Renamer
+Comment=Rename files with search and replace or regular expressions, with a live preview
+Exec=/home/eallen/.local/bin/powerrename %F
+Icon=powerrename
+Terminal=false
+Categories=Utility;FileTools;
+StartupWMClass=powerrename
+Keywords=rename;regex;batch;bulk;

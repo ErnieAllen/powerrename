@@ -1,0 +1,5 @@
+#!/bin/bash
+# PowerRename launcher. The xdgdesktopportal Qt theme gives the native GNOME dialogs.
+export QT_QPA_PLATFORMTHEME=xdgdesktopportal
+unset LD_LIBRARY_PATH
+exec "$HOME/.local/opt/powerrename/venv/bin/python" "$HOME/.local/opt/powerrename/powerrename.py" "$@"
