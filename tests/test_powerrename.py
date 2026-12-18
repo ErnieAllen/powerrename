@@ -2,8 +2,9 @@
 
   QT_QPA_PLATFORM=offscreen ~/.local/opt/powerrename/venv/bin/python -m unittest -v tests/test_powerrename.py
 
-Filesystem tests use /media/eallen/writable/data/_tmp_powerrename_test/ (falls back to the
-system temp dir if that drive isn't mounted).  The undo log is redirected to a temp dir.
+Filesystem tests use POWERRENAME_TEST_DIR if set, otherwise a _powerrename_test folder in
+the standard system temp dir (tempfile.gettempdir(), i.e. $TMPDIR or /tmp).
+The undo log is redirected to a temp dir.
 """
 import os
 import shutil
@@ -19,8 +20,7 @@ APP_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP_DIR))
 import powerrename as pr  # noqa: E402
 
-WRITABLE_TMP = "/media/eallen/writable/data/_tmp_powerrename_test"
-TMP_ROOT = WRITABLE_TMP if os.path.isdir(os.path.dirname(WRITABLE_TMP)) else tempfile.gettempdir()
+TMP_ROOT = os.environ.get("POWERRENAME_TEST_DIR") or os.path.join(tempfile.gettempdir(), "_powerrename_test")
 NAUTILUS_SCRIPT = os.path.expanduser("~/.local/share/nautilus/scripts/Rename with Regex")
 
 
